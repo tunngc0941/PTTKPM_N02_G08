@@ -1,2 +1,7 @@
+node_modules
+.gitignore
+.env
 media
 baocao.md
+docs/_shared/activity.log
+

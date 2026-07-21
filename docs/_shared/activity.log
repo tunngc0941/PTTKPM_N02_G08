@@ -2,3 +2,6 @@
 2026-07-21 | nodejs-backend-patterns | @Antigravity | backend/src/controllers/category.controller.js | Implemented Category controllers (POST /categories, GET /categories) with duplication checks
 2026-07-21 | nodejs-backend-patterns | @Antigravity | backend/src/controllers/user.controller.js | Implemented User controllers (GET /users, PATCH /users/:id/approve, PATCH /users/:id/status) with blocking validations
 2026-07-21 | nodejs-backend-patterns | @Antigravity | backend/index.js | Mounted admin endpoints and registered global error handler middleware
+2026-07-21 | backend-dev-guidelines | @Antigravity | backend | Implemented Step 2: database updates, Auth (register, login, forgot/reset password) and Profile APIs with JWT middleware
+2026-07-21 | backend-dev-guidelines | @Antigravity | backend | Implemented Step 3: database connections table, search/matching RESTful APIs, and capacity/spam business validations
+2026-07-21 | ui-ux-pro-max | @Antigravity | frontend | Implemented Frontend Auth pages (Login, Register, OTP modal, Forgot/Reset Password), Mentee & Mentor Profile pages with Major dropdown & Skills checkboxes, and Mentee & Mentor Dashboards with API integration.

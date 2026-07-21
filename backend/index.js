@@ -11,6 +11,8 @@ const availabilityRoutes = require('./src/routes/availability.routes');
 const bookingRoutes = require('./src/routes/booking.routes');
 const messageRoutes = require('./src/routes/message.routes');
 const reviewRoutes = require('./src/routes/review.routes');
+const authRoutes = require('./src/routes/auth.routes');
+const userRoutes = require('./src/routes/user.routes');
 
 const app = express();
 const server = http.createServer(app);
@@ -42,6 +44,10 @@ io.on('connection', (socket) => {
 app.get('/', (req, res) => {
   res.send('Backend Server đang chạy ngon lành!');
 });
+
+// Register Auth and User API routes
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 
 // Register Admin API routes
 app.use('/api/admin', adminRoutes);

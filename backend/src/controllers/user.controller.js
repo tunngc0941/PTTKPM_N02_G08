@@ -198,8 +198,144 @@ async function updateUserStatus(req, res, next) {
   }
 }
 
+/**
+ * GET /api/users/profile
+ * Retrieves current user profile details
+ */
+async function getProfile(req, res, next) {
+  try {
+    const userId = req.user ? req.user.id : 1;
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+        mentorProfile: {
+          include: {
+            major: true,
+            skills: true
+          }
+        }
+      }
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'Không tìm thấy người dùng'
+      });
+    }
+
+    // Get available majors and skills for dropdown selection
+    const categories = await prisma.category.findMany();
+    const majors = categories.filter(c => c.type === 'MAJOR');
+    const skills = categories.filter(c => c.type === 'SKILL');
+
+    return res.status(200).json({
+      status: 'success',
+      data: {
+        user,
+        categories: { majors, skills }
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * PUT /api/users/profile
+ * Updates user profile details (Major, Skills, Bio, MSSV, MaxMentees)
+ */
+async function updateProfile(req, res, next) {
+  try {
+    const userId = req.user ? req.user.id : 1;
+    const { bio, mssv, majorId, skillIds, maxMentees } = req.body;
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { mentorProfile: true }
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'Không tìm thấy người dùng'
+      });
+    }
+
+    // Process skillIds array if passed
+    const skillsConnect = Array.isArray(skillIds)
+      ? skillIds.map(id => ({ id: parseInt(id, 10) }))
+      : [];
+
+    let updatedProfile;
+
+    if (user.mentorProfile) {
+      updatedProfile = await prisma.mentorProfile.update({
+        where: { userId },
+        data: {
+          bio: bio !== undefined ? bio : user.mentorProfile.bio,
+          mssv: mssv !== undefined ? mssv : user.mentorProfile.mssv,
+          maxMentees: maxMentees ? parseInt(maxMentees, 10) : user.mentorProfile.maxMentees,
+          majorId: majorId ? parseInt(majorId, 10) : user.mentorProfile.majorId,
+          ...(skillsConnect.length > 0 && {
+            skills: {
+              set: [], // reset existing relations
+              connect: skillsConnect
+            }
+          })
+        },
+        include: {
+          major: true,
+          skills: true
+        }
+      });
+    } else {
+      // Create profile for Mentee/User if not already created
+      updatedProfile = await prisma.mentorProfile.create({
+        data: {
+          userId,
+          bio: bio || 'Hồ sơ người dùng',
+          mssv: mssv || 'SV' + userId,
+          maxMentees: 5,
+          approval_status: 'APPROVED',
+          majorId: majorId ? parseInt(majorId, 10) : undefined,
+          ...(skillsConnect.length > 0 && {
+            skills: {
+              connect: skillsConnect
+            }
+          })
+        },
+        include: {
+          major: true,
+          skills: true
+        }
+      });
+    }
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Cập nhật hồ sơ thành công',
+      data: {
+        profile: updatedProfile
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getUsers,
   approveMentor,
-  updateUserStatus
+  updateUserStatus,
+  getProfile,
+  updateProfile
 };
+
