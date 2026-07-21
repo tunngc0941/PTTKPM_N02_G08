@@ -1,103 +1,151 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import ToastNotification from './components/ToastNotification';
+import ProtectedRoute from './components/ProtectedRoute';
+
+// Pages
+import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
-import MenteeProfile from './pages/MenteeProfile';
-import MentorProfile from './pages/MentorProfile';
 import MenteeDashboard from './pages/MenteeDashboard';
 import MentorDashboard from './pages/MentorDashboard';
-import MentorSearchPage from './pages/MentorSearchPage';
-import ConnectionManagementPage from './pages/ConnectionManagementPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
-// ── Bước 7: Lịch hẹn, Chat & Đánh giá ────────────────────────────────────────
+import MentorSearchPage from './pages/MentorSearchPage';
+import MentorDetailPage from './pages/MentorDetailPage';
+import ConnectionManagementPage from './pages/ConnectionManagementPage';
+import MenteeProfile from './pages/MenteeProfile';
+import MentorProfile from './pages/MentorProfile';
 import MentorSchedulePage from './pages/MentorSchedulePage';
 import MentorBookingsPage from './pages/MentorBookingsPage';
 import MenteeBookingsPage from './pages/MenteeBookingsPage';
 import ChatPage from './pages/ChatPage';
+import NotFoundPage from './pages/NotFoundPage';
 
-function MainApp() {
-  const { user, toast, setToast } = useAuth();
-  const [activeTab, setActiveTab] = useState('dashboard');
+function HomeRedirectOrLanding() {
+  const { user, token } = useAuth();
 
-  useEffect(() => {
-    if (user?.role === 'ADMIN') {
-      setActiveTab('admin');
-    } else {
-      setActiveTab('dashboard');
-    }
-  }, [user?.role]);
-
-  if (!user) {
-    return (
-      <>
-        <ToastNotification toast={toast} onClose={() => setToast(null)} />
-        <AuthPage />
-      </>
-    );
+  if (!token || !user) {
+    return <LandingPage />;
   }
 
-  const isMentor = user.role === 'MENTOR';
-  const isAdmin = user.role === 'ADMIN';
-  const isMentee = user.role === 'MENTEE';
+  if (user.role === 'ADMIN') {
+    return <AdminDashboardPage />;
+  }
+
+  if (user.role === 'MENTOR') {
+    return <MentorDashboard />;
+  }
+
+  return <MenteeDashboard />;
+}
+
+function ProfilePageWrapper() {
+  const { user } = useAuth();
+  if (user?.role === 'MENTOR') return <MentorProfile />;
+  return <MenteeProfile />;
+}
+
+function SchedulePageWrapper() {
+  const { user } = useAuth();
+  if (user?.role === 'MENTOR') return <MentorSchedulePage />;
+  return <MenteeBookingsPage />;
+}
+
+function MainApp() {
+  const { toast, setToast } = useAuth();
 
   return (
     <div className="min-h-screen bg-slate-50/70 text-slate-900 font-sans flex flex-col">
       <ToastNotification toast={toast} onClose={() => setToast(null)} />
       
-      {/* Navigation Header */}
-      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+      {/* Dynamic Header */}
+      <Navbar />
 
-      {/* Main Content Area */}
+      {/* Main Content Router */}
       <main className="flex-1">
-        {/* ── Dashboard ── */}
-        {activeTab === 'dashboard' && (
-          isAdmin ? (
-            <AdminDashboardPage />
-          ) : isMentor ? (
-            <MentorDashboard onNavigate={(tab) => setActiveTab(tab)} />
-          ) : (
-            <MenteeDashboard onNavigate={(tab) => setActiveTab(tab)} />
-          )
-        )}
+        <Routes>
+          {/* Public Home / Dashboard Switcher */}
+          <Route path="/" element={<HomeRedirectOrLanding />} />
 
-        {/* ── Mentor Search (MENTEE only) ── */}
-        {activeTab === 'search' && isMentee && (
-          <MentorSearchPage onNavigate={(tab) => setActiveTab(tab)} />
-        )}
+          {/* Authentication Routes */}
+          <Route path="/auth/login" element={<AuthPage defaultTab="login" />} />
+          <Route path="/auth/register" element={<AuthPage defaultTab="register" />} />
 
-        {/* ── Connections ── */}
-        {activeTab === 'connections' && (
-          <ConnectionManagementPage />
-        )}
+          {/* Mentors Search & Detail */}
+          <Route
+            path="/mentors"
+            element={
+              <ProtectedRoute allowedRoles={['MENTEE', 'ADMIN']}>
+                <MentorSearchPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/mentors/:id"
+            element={
+              <ProtectedRoute allowedRoles={['MENTEE', 'MENTOR', 'ADMIN']}>
+                <MentorDetailPage />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* ── Admin Panel ── */}
-        {activeTab === 'admin' && (
-          <AdminDashboardPage />
-        )}
+          {/* Connections */}
+          <Route
+            path="/connections"
+            element={
+              <ProtectedRoute allowedRoles={['MENTEE', 'MENTOR', 'ADMIN']}>
+                <ConnectionManagementPage />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* ── Profile ── */}
-        {activeTab === 'profile' && (
-          isMentor ? <MentorProfile /> : <MenteeProfile />
-        )}
+          {/* Schedule & Bookings */}
+          <Route
+            path="/schedule"
+            element={
+              <ProtectedRoute allowedRoles={['MENTEE', 'MENTOR']}>
+                <SchedulePageWrapper />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* ── Bước 7: Thời gian biểu (MENTOR only) ── */}
-        {activeTab === 'schedule' && isMentor && (
-          <MentorSchedulePage />
-        )}
+          {/* Real-time Chat */}
+          <Route
+            path="/chat"
+            element={
+              <ProtectedRoute allowedRoles={['MENTEE', 'MENTOR']}>
+                <ChatPage />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* ── Bước 7: Lịch hẹn (role-split) ── */}
-        {activeTab === 'bookings' && (
-          isMentor ? <MentorBookingsPage /> : <MenteeBookingsPage />
-        )}
+          {/* Profile */}
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute allowedRoles={['MENTEE', 'MENTOR', 'ADMIN']}>
+                <ProfilePageWrapper />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* ── Bước 7: Chat (shared) ── */}
-        {activeTab === 'chat' && !isAdmin && (
-          <ChatPage />
-        )}
+          {/* Admin Control Panel */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Fallback 404 Route */}
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
 
-      {/* Footer */}
+      {/* Global Footer */}
       <footer className="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
         <p className="font-semibold text-slate-700">
           Phần mềm Kết Nối Mentor - Trường Công nghệ Thông tin Phenikaa
@@ -116,4 +164,4 @@ export default function App() {
       <MainApp />
     </AuthProvider>
   );
-}
+}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { mentorAPI, userAPI, connectionAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -19,7 +20,8 @@ import {
   Info
 } from 'lucide-react';
 
-export default function MentorSearchPage({ onNavigate }) {
+export default function MentorSearchPage() {
+  const navigate = useNavigate();
   const { showToast } = useAuth();
   const [mentors, setMentors] = useState([]);
   const [majors, setMajors] = useState([]);
@@ -325,7 +327,7 @@ export default function MentorSearchPage({ onNavigate }) {
                     {/* Action Buttons */}
                     <div className="pt-3 border-t border-slate-100 flex items-center gap-3">
                       <button
-                        onClick={() => handleOpenDetail(mentor)}
+                        onClick={() => navigate(`/mentors/${mentor.id}`)}
                         className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold transition-all cursor-pointer text-center"
                       >
                         Xem chi tiết

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   Award,
@@ -9,16 +10,18 @@ import {
   CheckCircle2,
   XCircle,
   ArrowRight,
-  ShieldCheck,
-  UserCheck
+  UserCheck,
+  MessageCircle,
+  User
 } from 'lucide-react';
 
-export default function MentorDashboard({ onNavigate }) {
+export default function MentorDashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const userName = user?.email ? user.email.split('@')[0] : 'Mentor';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
       {/* Welcome Banner (Hình 24) */}
       <div className="bg-gradient-to-r from-amber-900 via-amber-950 to-slate-950 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -37,7 +40,7 @@ export default function MentorDashboard({ onNavigate }) {
 
           <div className="pt-4 flex flex-wrap gap-3">
             <button
-              onClick={() => onNavigate('connections')}
+              onClick={() => navigate('/connections')}
               className="py-3 px-5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-2xl transition-all shadow-md flex items-center gap-2 text-sm cursor-pointer"
             >
               <UserCheck className="w-4 h-4" />
@@ -45,7 +48,14 @@ export default function MentorDashboard({ onNavigate }) {
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
-              onClick={() => onNavigate('profile')}
+              onClick={() => navigate('/schedule')}
+              className="py-3 px-5 bg-amber-700/80 hover:bg-amber-700 text-white font-bold rounded-2xl transition-all border border-amber-600/80 flex items-center gap-2 text-sm cursor-pointer"
+            >
+              <Calendar className="w-4 h-4" />
+              Quản lý thời gian biểu
+            </button>
+            <button
+              onClick={() => navigate('/profile')}
               className="py-3 px-5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl transition-all border border-white/20 flex items-center gap-2 text-sm cursor-pointer"
             >
               Chỉnh sửa hồ sơ Mentor
@@ -56,7 +66,10 @@ export default function MentorDashboard({ onNavigate }) {
 
       {/* Stats Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+        <div
+          onClick={() => navigate('/connections')}
+          className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md hover:border-amber-200 transition-all cursor-pointer"
+        >
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-100">
               <UserCheck className="w-6 h-6" />
@@ -69,7 +82,10 @@ export default function MentorDashboard({ onNavigate }) {
           <p className="text-slate-500 text-sm font-medium mt-1">Yêu cầu kết nối mới từ Mentee</p>
         </div>
 
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+        <div
+          onClick={() => navigate('/schedule')}
+          className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md hover:border-blue-200 transition-all cursor-pointer"
+        >
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
               <Calendar className="w-6 h-6" />
@@ -82,7 +98,10 @@ export default function MentorDashboard({ onNavigate }) {
           <p className="text-slate-500 text-sm font-medium mt-1">Buổi cố vấn tuần tới</p>
         </div>
 
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+        <div
+          onClick={() => navigate('/connections')}
+          className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md hover:border-indigo-200 transition-all cursor-pointer"
+        >
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
               <Users className="w-6 h-6" />
@@ -119,9 +138,12 @@ export default function MentorDashboard({ onNavigate }) {
                 <UserCheck className="w-5 h-5 text-amber-600" />
                 Hàng chờ duyệt yêu cầu kết nối
               </h3>
-              <span className="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+              <button
+                onClick={() => navigate('/connections')}
+                className="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200 hover:bg-amber-100 cursor-pointer"
+              >
                 2 Lời mời mới
-              </span>
+              </button>
             </div>
 
             <div className="space-y-4">
@@ -139,11 +161,17 @@ export default function MentorDashboard({ onNavigate }) {
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <button className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-sm">
+                  <button
+                    onClick={() => navigate('/connections')}
+                    className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  >
                     <CheckCircle2 className="w-4 h-4" />
                     Chấp nhận
                   </button>
-                  <button className="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer">
+                  <button
+                    onClick={() => navigate('/connections')}
+                    className="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
                     <XCircle className="w-4 h-4" />
                     Từ chối
                   </button>
@@ -158,18 +186,43 @@ export default function MentorDashboard({ onNavigate }) {
           <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 space-y-4">
             <h3 className="text-base font-bold text-slate-900">Quản lý hồ sơ Cố vấn</h3>
 
-            <button
-              onClick={() => onNavigate('profile')}
-              className="w-full p-4 rounded-2xl bg-slate-50 hover:bg-amber-50/80 border border-slate-200/80 hover:border-amber-200 text-left transition-all group flex items-center justify-between cursor-pointer"
-            >
-              <div>
-                <p className="font-bold text-sm text-slate-900 group-hover:text-amber-900">
-                  Cập nhật Kỹ năng cố vấn & Số Mentee
-                </p>
-                <p className="text-xs text-slate-500 mt-0.5">Điều chỉnh sức chứa và môn học phụ trách</p>
-              </div>
-              <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all" />
-            </button>
+            <div className="space-y-2">
+              <button
+                onClick={() => navigate('/chat')}
+                className="w-full p-4 rounded-2xl bg-slate-50 hover:bg-purple-50/80 border border-slate-200/80 hover:border-purple-200 text-left transition-all group flex items-center justify-between cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center font-bold">
+                    <MessageCircle className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm text-slate-900 group-hover:text-purple-900">
+                      Khung Chat trực tuyến
+                    </p>
+                    <p className="text-xs text-slate-500">Trò chuyện với Mentee đã duyệt</p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-purple-600 group-hover:translate-x-1 transition-all" />
+              </button>
+
+              <button
+                onClick={() => navigate('/profile')}
+                className="w-full p-4 rounded-2xl bg-slate-50 hover:bg-amber-50/80 border border-slate-200/80 hover:border-amber-200 text-left transition-all group flex items-center justify-between cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold">
+                    <User className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm text-slate-900 group-hover:text-amber-900">
+                      Cập nhật Kỹ năng cố vấn & Số Mentee
+                    </p>
+                    <p className="text-xs text-slate-500">Điều chỉnh sức chứa và môn học phụ trách</p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
