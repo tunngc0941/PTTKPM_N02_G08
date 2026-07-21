@@ -63,7 +63,63 @@ function authorize(roles = []) {
   };
 }
 
+/**
+ * JWT authentication middleware.
+ * Verifies the Bearer token in Authorization header, checks if user exists and is not blocked,
+ * and sets req.user.
+ */
+async function authenticateJWT(req, res, next) {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Yêu cầu mã xác thực Bearer token'
+      });
+    }
+
+    const token = authHeader.split(' ')[1];
+    const { config } = require('../config/unifiedConfig');
+    const jwt = require('jsonwebtoken');
+
+    let decoded;
+    try {
+      decoded = jwt.verify(token, config.jwt.secret);
+    } catch (err) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Mã xác thực không hợp lệ hoặc đã hết hạn'
+      });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.id },
+      include: { profile: true }
+    });
+
+    if (!user) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Người dùng không tồn tại trong hệ thống'
+      });
+    }
+
+    if (user.status === 'BLOCKED') {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Tài khoản của bạn đã bị khóa'
+      });
+    }
+
+    req.user = user;
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   mockAuth,
-  authorize
+  authorize,
+  authenticateJWT
 };

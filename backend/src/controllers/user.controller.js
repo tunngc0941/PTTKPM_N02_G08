@@ -15,7 +15,7 @@ async function getUsers(req, res, next) {
         status: true,
         createdAt: true,
         updatedAt: true,
-        mentorProfile: true
+        profile: true
       },
       orderBy: { createdAt: 'desc' }
     });
@@ -24,7 +24,7 @@ async function getUsers(req, res, next) {
     const pendingMentors = await prisma.user.findMany({
       where: {
         role: 'MENTOR',
-        mentorProfile: {
+        profile: {
           approval_status: 'PENDING'
         }
       },
@@ -35,7 +35,7 @@ async function getUsers(req, res, next) {
         status: true,
         createdAt: true,
         updatedAt: true,
-        mentorProfile: true
+        profile: true
       },
       orderBy: { createdAt: 'desc' }
     });
@@ -68,7 +68,7 @@ async function approveMentor(req, res, next) {
 
     const targetUser = await prisma.user.findUnique({
       where: { id: mentorId },
-      include: { mentorProfile: true }
+      include: { profile: true }
     });
 
     if (!targetUser) {
@@ -85,7 +85,7 @@ async function approveMentor(req, res, next) {
       });
     }
 
-    if (!targetUser.mentorProfile) {
+    if (!targetUser.profile) {
       return res.status(400).json({
         status: 'error',
         message: 'Mentor này chưa thiết lập hồ sơ cá nhân'
@@ -94,7 +94,7 @@ async function approveMentor(req, res, next) {
 
     // Update approval status and activate user account in a transaction
     const [updatedProfile, updatedUser] = await prisma.$transaction([
-      prisma.mentorProfile.update({
+      prisma.profile.update({
         where: { userId: mentorId },
         data: { approval_status: 'APPROVED' }
       }),

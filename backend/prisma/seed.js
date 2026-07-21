@@ -5,7 +5,7 @@ async function main() {
   console.log('Seeding database...');
 
   // 1. Clean existing data
-  await prisma.mentorProfile.deleteMany({});
+  await prisma.profile.deleteMany({});
   await prisma.category.deleteMany({});
   await prisma.user.deleteMany({});
 
@@ -55,7 +55,7 @@ async function main() {
       password_hash: passwordHash,
       role: 'MENTOR',
       status: 'PENDING',
-      mentorProfile: {
+      profile: {
         create: {
           bio: 'Sinh viên K18 ICTPhenikaa, mong muốn chia sẻ kinh nghiệm học tập và định hướng ngành CNTT.',
           mssv: '24100498',
@@ -73,7 +73,7 @@ async function main() {
       password_hash: passwordHash,
       role: 'MENTOR',
       status: 'ACTIVE',
-      mentorProfile: {
+      profile: {
         create: {
           bio: 'Lập trình viên Full-stack với 3 năm kinh nghiệm phát triển phần mềm.',
           mssv: '24100338',

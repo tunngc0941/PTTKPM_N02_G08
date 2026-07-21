@@ -3,6 +3,8 @@ const cors = require('cors');
 require('dotenv').config();
 
 const adminRoutes = require('./src/routes/admin.routes');
+const authRoutes = require('./src/routes/auth.routes');
+const userRoutes = require('./src/routes/user.routes');
 
 const app = express();
 app.use(cors());
@@ -14,6 +16,10 @@ app.get('/', (req, res) => {
 
 // Register Admin API routes
 app.use('/api/admin', adminRoutes);
+
+// Register Auth and User API routes
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {
