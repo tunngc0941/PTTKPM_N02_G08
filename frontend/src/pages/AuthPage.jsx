@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   GraduationCap,
@@ -9,18 +10,22 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  ShieldAlert,
-  Sparkles,
-  KeyRound,
-  CheckCircle2,
-  Users
+  Sparkles
 } from 'lucide-react';
 import OtpModal from '../components/OtpModal';
 import ForgotPasswordModal from '../components/ForgotPasswordModal';
 
-export default function AuthPage() {
-  const { login, register, showToast, loading } = useAuth();
-  const [activeTab, setActiveTab] = useState('login'); // 'login' | 'register'
+export default function AuthPage({ defaultTab }) {
+  const { login, register, showToast, loading, user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Determine active tab based on prop or current path
+  const [activeTab, setActiveTab] = useState(() => {
+    if (defaultTab) return defaultTab;
+    return location.pathname.includes('register') ? 'register' : 'login';
+  });
+
   const [showPassword, setShowPassword] = useState(false);
 
   // Form states
@@ -39,6 +44,27 @@ export default function AuthPage() {
   const [forgotModalOpen, setForgotModalOpen] = useState(false);
   const [pendingUserEmail, setPendingUserEmail] = useState('');
 
+  useEffect(() => {
+    if (defaultTab) {
+      setActiveTab(defaultTab);
+    } else {
+      setActiveTab(location.pathname.includes('register') ? 'register' : 'login');
+    }
+  }, [location.pathname, defaultTab]);
+
+  // If already logged in, redirect home
+  useEffect(() => {
+    if (user) {
+      const from = location.state?.from?.pathname || '/';
+      navigate(from, { replace: true });
+    }
+  }, [user, navigate, location.state]);
+
+  const handleTabSwitch = (tab) => {
+    setActiveTab(tab);
+    navigate(`/auth/${tab}`, { replace: true });
+  };
+
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     if (!loginInput.trim()) {
@@ -51,9 +77,13 @@ export default function AuthPage() {
     }
 
     try {
-      await login({ email: loginInput, password: loginPassword });
+      const loggedUser = await login({ email: loginInput, password: loginPassword });
+      if (loggedUser) {
+        const from = location.state?.from?.pathname || '/';
+        navigate(from, { replace: true });
+      }
     } catch (err) {
-      // Toast handles error display (Hình 17)
+      // Toast handles error display
     }
   };
 
@@ -78,7 +108,6 @@ export default function AuthPage() {
 
     try {
       setPendingUserEmail(regEmail);
-      // Trigger OTP verification modal before completing registration
       setOtpModalOpen(true);
     } catch (err) {
       // Error handled by AuthContext toast
@@ -87,20 +116,23 @@ export default function AuthPage() {
 
   const handleOtpSuccess = async () => {
     try {
-      await register({
+      const newUser = await register({
         fullName: regFullName,
         email: regEmail,
         mssv: regMssv,
         password: regPassword,
         role: regRole
       });
+      if (newUser) {
+        navigate('/', { replace: true });
+      }
     } catch (err) {
       // Handled by AuthContext toast
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden font-sans">
+    <div className="min-h-[90vh] bg-slate-900 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden font-sans">
       {/* Background Glow Accents */}
       <div className="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/30 rounded-full blur-3xl pointer-events-none"></div>
       <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-blue-600/30 rounded-full blur-3xl pointer-events-none"></div>
@@ -112,7 +144,7 @@ export default function AuthPage() {
           <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-indigo-500/10 rounded-full blur-2xl"></div>
 
           <div>
-            <div className="flex items-center gap-3 mb-8">
+            <div className="flex items-center gap-3 mb-8 cursor-pointer" onClick={() => navigate('/')}>
               <div className="w-12 h-12 bg-gradient-to-tr from-indigo-500 to-blue-400 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
                 <GraduationCap className="w-7 h-7" />
               </div>
@@ -156,7 +188,7 @@ export default function AuthPage() {
           {/* Tab Switcher */}
           <div className="flex p-1.5 bg-slate-100/90 rounded-2xl mb-8">
             <button
-              onClick={() => setActiveTab('login')}
+              onClick={() => handleTabSwitch('login')}
               className={`flex-1 py-3 text-sm font-bold rounded-xl transition-all cursor-pointer ${
                 activeTab === 'login'
                   ? 'bg-white text-indigo-900 shadow-md shadow-slate-200/50'
@@ -166,7 +198,7 @@ export default function AuthPage() {
               Đăng nhập
             </button>
             <button
-              onClick={() => setActiveTab('register')}
+              onClick={() => handleTabSwitch('register')}
               className={`flex-1 py-3 text-sm font-bold rounded-xl transition-all cursor-pointer ${
                 activeTab === 'register'
                   ? 'bg-white text-indigo-900 shadow-md shadow-slate-200/50'
@@ -247,7 +279,7 @@ export default function AuthPage() {
             </form>
           )}
 
-          {/* REGISTER FORM (Hình 18) */}
+          {/* REGISTER FORM */}
           {activeTab === 'register' && (
             <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
               <div>
@@ -394,7 +426,7 @@ export default function AuthPage() {
         </div>
       </div>
 
-      {/* OTP Modal (Hình 16) */}
+      {/* OTP Modal */}
       <OtpModal
         isOpen={otpModalOpen}
         onClose={() => setOtpModalOpen(false)}
@@ -403,7 +435,7 @@ export default function AuthPage() {
         showToast={showToast}
       />
 
-      {/* Forgot Password Modal (Hình 19, 20) */}
+      {/* Forgot Password Modal */}
       <ForgotPasswordModal
         isOpen={forgotModalOpen}
         onClose={() => setForgotModalOpen(false)}

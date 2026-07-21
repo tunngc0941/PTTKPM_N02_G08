@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   Users,
@@ -7,17 +8,20 @@ import {
   Search,
   MessageSquare,
   Clock,
-  CheckCircle2,
   ArrowRight,
-  ShieldCheck
+  ShieldCheck,
+  MessageCircle,
+  User,
+  CalendarCheck
 } from 'lucide-react';
 
-export default function MenteeDashboard({ onNavigate }) {
+export default function MenteeDashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const userName = user?.email ? user.email.split('@')[0] : 'Sinh viên';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
       {/* Welcome Banner (Hình 23) */}
       <div className="bg-gradient-to-r from-indigo-900 via-blue-900 to-indigo-950 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -36,7 +40,7 @@ export default function MenteeDashboard({ onNavigate }) {
 
           <div className="pt-4 flex flex-wrap gap-3">
             <button
-              onClick={() => onNavigate('search')}
+              onClick={() => navigate('/mentors')}
               className="py-3 px-5 bg-white text-indigo-950 font-bold rounded-2xl hover:bg-slate-100 transition-all shadow-md flex items-center gap-2 text-sm cursor-pointer"
             >
               <Search className="w-4 h-4 text-indigo-600" />
@@ -44,7 +48,7 @@ export default function MenteeDashboard({ onNavigate }) {
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
-              onClick={() => onNavigate('connections')}
+              onClick={() => navigate('/connections')}
               className="py-3 px-5 bg-indigo-800/80 text-white font-bold rounded-2xl hover:bg-indigo-800 transition-all border border-indigo-700/80 flex items-center gap-2 text-sm cursor-pointer"
             >
               <MessageSquare className="w-4 h-4 text-indigo-300" />
@@ -56,7 +60,10 @@ export default function MenteeDashboard({ onNavigate }) {
 
       {/* Stats Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+        <div
+          onClick={() => navigate('/connections')}
+          className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md hover:border-indigo-200 transition-all cursor-pointer"
+        >
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
               <Users className="w-6 h-6" />
@@ -69,7 +76,10 @@ export default function MenteeDashboard({ onNavigate }) {
           <p className="text-slate-500 text-sm font-medium mt-1">Mentor đang hướng dẫn bạn</p>
         </div>
 
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+        <div
+          onClick={() => navigate('/schedule')}
+          className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md hover:border-blue-200 transition-all cursor-pointer"
+        >
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
               <Calendar className="w-6 h-6" />
@@ -82,7 +92,10 @@ export default function MenteeDashboard({ onNavigate }) {
           <p className="text-slate-500 text-sm font-medium mt-1">Buổi hẹn cố vấn sắp tới</p>
         </div>
 
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+        <div
+          onClick={() => navigate('/mentors')}
+          className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md hover:border-amber-200 transition-all cursor-pointer"
+        >
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-100">
               <Sparkles className="w-6 h-6" />
@@ -106,7 +119,12 @@ export default function MenteeDashboard({ onNavigate }) {
                 <Calendar className="w-5 h-5 text-indigo-600" />
                 Lịch hẹn cố vấn gần nhất
               </h3>
-              <span className="text-xs font-semibold text-indigo-600">Đã chốt lịch</span>
+              <button
+                onClick={() => navigate('/schedule')}
+                className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer"
+              >
+                Xem tất cả
+              </button>
             </div>
 
             <div className="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -124,9 +142,18 @@ export default function MenteeDashboard({ onNavigate }) {
                 </div>
               </div>
 
-              <span className="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0">
-                Đã xác nhận
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => navigate('/chat')}
+                  className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-indigo-50 text-indigo-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-indigo-600" />
+                  Chat
+                </button>
+                <span className="px-3 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">
+                  Đã xác nhận
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -136,18 +163,61 @@ export default function MenteeDashboard({ onNavigate }) {
           <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 space-y-4">
             <h3 className="text-base font-bold text-slate-900">Thao tác nhanh</h3>
 
-            <button
-              onClick={() => onNavigate('profile')}
-              className="w-full p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/80 border border-slate-200/80 hover:border-indigo-200 text-left transition-all group flex items-center justify-between cursor-pointer"
-            >
-              <div>
-                <p className="font-bold text-sm text-slate-900 group-hover:text-indigo-900">
-                  Cập nhật Chuyên ngành & Skill
-                </p>
-                <p className="text-xs text-slate-500 mt-0.5">Giúp hệ thống gợi ý Mentor chuẩn hơn</p>
-              </div>
-              <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
-            </button>
+            <div className="space-y-2">
+              <button
+                onClick={() => navigate('/mentors')}
+                className="w-full p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/80 border border-slate-200/80 hover:border-indigo-200 text-left transition-all group flex items-center justify-between cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">
+                    <Search className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm text-slate-900 group-hover:text-indigo-900">
+                      Tìm kiếm Mentor
+                    </p>
+                    <p className="text-xs text-slate-500">Khám phá cố vấn ngành CNTT</p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
+              </button>
+
+              <button
+                onClick={() => navigate('/chat')}
+                className="w-full p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/80 border border-slate-200/80 hover:border-indigo-200 text-left transition-all group flex items-center justify-between cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center font-bold">
+                    <MessageCircle className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm text-slate-900 group-hover:text-indigo-900">
+                      Khung Chat trực tuyến
+                    </p>
+                    <p className="text-xs text-slate-500">Trao đổi 1-1 với Mentor</p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
+              </button>
+
+              <button
+                onClick={() => navigate('/profile')}
+                className="w-full p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/80 border border-slate-200/80 hover:border-indigo-200 text-left transition-all group flex items-center justify-between cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">
+                    <User className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm text-slate-900 group-hover:text-indigo-900">
+                      Cập nhật Chuyên ngành & Skill
+                    </p>
+                    <p className="text-xs text-slate-500">Giúp hệ thống gợi ý Mentor chuẩn hơn</p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
