@@ -1,2 +1,3 @@
-media
-baocao.md
+node_modules
+.gitignore
+.env
