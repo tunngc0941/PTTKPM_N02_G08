@@ -10,7 +10,7 @@ async function main() {
   await prisma.user.deleteMany({});
 
   // 2. Seed Categories
-  const categories = await prisma.category.createMany({
+  await prisma.category.createMany({
     data: [
       { name: 'Công nghệ thông tin', type: 'MAJOR' },
       { name: 'Hệ thống thông tin', type: 'MAJOR' },
@@ -20,7 +20,15 @@ async function main() {
       { name: 'Làm việc nhóm', type: 'SKILL' }
     ]
   });
-  console.log(`Seeded ${categories.count} categories`);
+  
+  const allCats = await prisma.category.findMany({});
+  const cnttMajor = allCats.find(c => c.name === 'Công nghệ thông tin');
+  const htttMajor = allCats.find(c => c.name === 'Hệ thống thông tin');
+  const lamViecNhomSkill = allCats.find(c => c.name === 'Làm việc nhóm');
+  const quanLyThoiGianSkill = allCats.find(c => c.name === 'Quản lý thời gian');
+  const giaoTiepSkill = allCats.find(c => c.name === 'Kỹ năng giao tiếp');
+
+  console.log(`Seeded ${allCats.length} categories`);
 
   // 3. Seed Users
   // Mock bcrypt hash for "password123"
@@ -59,7 +67,11 @@ async function main() {
         create: {
           bio: 'Sinh viên K18 ICTPhenikaa, mong muốn chia sẻ kinh nghiệm học tập và định hướng ngành CNTT.',
           mssv: '24100498',
-          approval_status: 'PENDING'
+          approval_status: 'PENDING',
+          majorId: cnttMajor ? cnttMajor.id : null,
+          skills: {
+            connect: lamViecNhomSkill ? [{ id: lamViecNhomSkill.id }] : []
+          }
         }
       }
     }
@@ -77,7 +89,15 @@ async function main() {
         create: {
           bio: 'Lập trình viên Full-stack với 3 năm kinh nghiệm phát triển phần mềm.',
           mssv: '24100338',
-          approval_status: 'APPROVED'
+          approval_status: 'APPROVED',
+          majorId: cnttMajor ? cnttMajor.id : null,
+          maxMentees: 2,
+          skills: {
+            connect: [
+              ...(lamViecNhomSkill ? [{ id: lamViecNhomSkill.id }] : []),
+              ...(quanLyThoiGianSkill ? [{ id: quanLyThoiGianSkill.id }] : [])
+            ]
+          }
         }
       }
     }

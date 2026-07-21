@@ -11,31 +11,53 @@ datasource db {
 }
 
 model User {
-  id            Int            @id @default(autoincrement())
-  email         String         @unique
-  password_hash String
-  role          String         // ADMIN, MENTOR, MENTEE
-  status        String         // PENDING, ACTIVE, BLOCKED
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  mentorProfile MentorProfile?
+  id                Int            @id @default(autoincrement())
+  email             String         @unique
+  password_hash     String
+  role              String         // ADMIN, MENTOR, MENTEE
+  status            String         // PENDING, ACTIVE, BLOCKED
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  mentorProfile     MentorProfile?
+  menteeConnections Connection[]   @relation("MenteeConnections")
+  mentorConnections Connection[]   @relation("MentorConnections")
 }
 
 model Category {
-  id        Int      @id @default(autoincrement())
-  name      String   @unique
-  type      String   // MAJOR, SKILL
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           Int             @id @default(autoincrement())
+  name         String          @unique
+  type         String          // MAJOR, SKILL
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  mentorMajors MentorProfile[] @relation("MentorMajor")
+  mentorSkills MentorProfile[] @relation("MentorSkills")
 }
 
 model MentorProfile {
-  id              Int      @id @default(autoincrement())
+  id              Int        @id @default(autoincrement())
   bio             String
   mssv            String
-  approval_status String   // PENDING, APPROVED, REJECTED
-  userId          Int      @unique
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  approval_status String     // PENDING, APPROVED, REJECTED
+  userId          Int        @unique
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  majorId         Int?
+  major           Category?  @relation("MentorMajor", fields: [majorId], references: [id])
+  skills          Category[] @relation("MentorSkills")
+  maxMentees      Int        @default(3)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
 }
+
+model Connection {
+  id            Int      @id @default(autoincrement())
+  mentee_id     Int
+  mentee        User     @relation("MenteeConnections", fields: [mentee_id], references: [id], onDelete: Cascade)
+  mentor_id     Int
+  mentor        User     @relation("MentorConnections", fields: [mentor_id], references: [id], onDelete: Cascade)
+  message       String?
+  status        String   @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  reject_reason String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
