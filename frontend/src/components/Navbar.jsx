@@ -13,7 +13,10 @@ import {
   Award,
   Search,
   MessageSquare,
-  Shield
+  Shield,
+  Calendar,
+  CalendarCheck,
+  MessageCircle
 } from 'lucide-react';
 
 export default function Navbar({ activeTab, setActiveTab }) {
@@ -33,19 +36,25 @@ export default function Navbar({ activeTab, setActiveTab }) {
     ];
   } else if (isMentor) {
     navItems = [
-      { id: 'dashboard', label: 'Trang tổng quan', icon: LayoutDashboard },
-      { id: 'connections', label: 'Yêu cầu Kết nối', icon: MessageSquare },
-      { id: 'profile', label: 'Hồ sơ Mentor', icon: User }
+      { id: 'dashboard', label: 'Tổng quan', icon: LayoutDashboard },
+      { id: 'connections', label: 'Kết nối', icon: MessageSquare },
+      { id: 'schedule', label: 'Thời gian biểu', icon: Calendar },
+      { id: 'bookings', label: 'Lịch hẹn', icon: CalendarCheck },
+      { id: 'chat', label: 'Tin nhắn', icon: MessageCircle },
+      { id: 'profile', label: 'Hồ sơ', icon: User }
     ];
   } else {
     // MENTEE
     navItems = [
-      { id: 'dashboard', label: 'Trang tổng quan', icon: LayoutDashboard },
-      { id: 'search', label: 'Khám phá Mentor', icon: Search },
-      { id: 'connections', label: 'Quản lý Kết nối', icon: MessageSquare },
-      { id: 'profile', label: 'Hồ sơ Mentee', icon: User }
+      { id: 'dashboard', label: 'Tổng quan', icon: LayoutDashboard },
+      { id: 'search', label: 'Khám phá', icon: Search },
+      { id: 'connections', label: 'Kết nối', icon: MessageSquare },
+      { id: 'bookings', label: 'Lịch hẹn', icon: CalendarCheck },
+      { id: 'chat', label: 'Tin nhắn', icon: MessageCircle },
+      { id: 'profile', label: 'Hồ sơ', icon: User }
     ];
   }
+
 
 
   return (
