@@ -96,7 +96,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, showToast }) {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="example@phenikaa.edu.vn"
+                    placeholder="sv21010001@st.phenikaa-uni.edu.vn"
                     className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all outline-none text-slate-900 text-sm font-medium"
                   />
                 </div>

@@ -1,7 +1,7 @@
 const prisma = require('./prismaClient');
 
-const PORT = process.env.PORT || 5001;
-const BASE_URL = `http://localhost:${PORT}/api`;
+const PORT = process.env.PORT || 5000;
+const BASE_URL = `http://127.0.0.1:${PORT}/api`;
 
 async function runTests() {
   console.log('=== STARTING MATCHING & CONNECTION API VERIFICATION TESTS ===');

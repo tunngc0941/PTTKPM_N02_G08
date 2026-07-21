@@ -123,6 +123,58 @@ async function approveMentor(req, res, next) {
 }
 
 /**
+ * PATCH /api/admin/users/:id/reject
+ * Rejects a Mentor profile application.
+ */
+async function rejectMentor(req, res, next) {
+  try {
+    const mentorId = parseInt(req.params.id, 10);
+    if (isNaN(mentorId)) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'ID người dùng không hợp lệ'
+      });
+    }
+
+    const targetUser = await prisma.user.findUnique({
+      where: { id: mentorId },
+      include: { mentorProfile: true }
+    });
+
+    if (!targetUser) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'Không tìm thấy người dùng'
+      });
+    }
+
+    if (targetUser.role !== 'MENTOR') {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Người dùng này không phải là Mentor'
+      });
+    }
+
+    const updatedProfile = await prisma.mentorProfile.update({
+      where: { userId: mentorId },
+      data: { approval_status: 'REJECTED' }
+    });
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Đã từ chối hồ sơ Mentor',
+      data: {
+        user: targetUser,
+        profile: updatedProfile
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+/**
  * PATCH /api/admin/users/:id/status
  * Updates user status (PENDING, ACTIVE, BLOCKED).
  * Prevents self-locking or locking other Admin accounts.
@@ -334,6 +386,7 @@ async function updateProfile(req, res, next) {
 module.exports = {
   getUsers,
   approveMentor,
+  rejectMentor,
   updateUserStatus,
   getProfile,
   updateProfile

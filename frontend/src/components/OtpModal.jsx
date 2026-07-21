@@ -87,7 +87,7 @@ export default function OtpModal({ isOpen, onClose, email, onSuccess, showToast 
           <h3 className="text-2xl font-bold text-slate-900">Xác thực mã OTP</h3>
           <p className="text-slate-500 text-sm mt-1">
             Mã OTP 6 số đã được gửi đến email: <br />
-            <span className="font-semibold text-slate-700">{email || 'user@phenikaa.edu.vn'}</span>
+            <span className="font-semibold text-slate-700">{email || 'sv21010001@st.phenikaa-uni.edu.vn'}</span>
           </p>
         </div>
 

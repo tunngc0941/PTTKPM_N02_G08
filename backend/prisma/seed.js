@@ -37,7 +37,7 @@ async function main() {
   // Seed Admin
   const admin = await prisma.user.create({
     data: {
-      email: 'admin@phenikaa.edu.vn',
+      email: 'admin@st.phenikaa-uni.edu.vn',
       password_hash: passwordHash,
       role: 'ADMIN',
       status: 'ACTIVE'
@@ -48,7 +48,7 @@ async function main() {
   // Seed Mentee
   const mentee = await prisma.user.create({
     data: {
-      email: 'tuyen.tv@phenikaa.edu.vn',
+      email: '21010001@st.phenikaa-uni.edu.vn',
       password_hash: passwordHash,
       role: 'MENTEE',
       status: 'ACTIVE'
@@ -59,14 +59,14 @@ async function main() {
   // Seed Mentor waiting for approval
   const mentorPending = await prisma.user.create({
     data: {
-      email: 'ngoc.dt@phenikaa.edu.vn',
+      email: '21010002@st.phenikaa-uni.edu.vn',
       password_hash: passwordHash,
       role: 'MENTOR',
       status: 'PENDING',
       mentorProfile: {
         create: {
-          bio: 'Sinh viên K18 ICTPhenikaa, mong muốn chia sẻ kinh nghiệm học tập và định hướng ngành CNTT.',
-          mssv: '24100498',
+          bio: 'Sinh viên K18 ICT Phenikaa, mong muốn chia sẻ kinh nghiệm học tập và định hướng ngành CNTT.',
+          mssv: '21010002',
           approval_status: 'PENDING',
           majorId: cnttMajor ? cnttMajor.id : null,
           skills: {
@@ -81,14 +81,14 @@ async function main() {
   // Seed already approved Mentor
   const mentorApproved = await prisma.user.create({
     data: {
-      email: 'tien.dc@phenikaa.edu.vn',
+      email: '21010003@st.phenikaa-uni.edu.vn',
       password_hash: passwordHash,
       role: 'MENTOR',
       status: 'ACTIVE',
       mentorProfile: {
         create: {
           bio: 'Lập trình viên Full-stack với 3 năm kinh nghiệm phát triển phần mềm.',
-          mssv: '24100338',
+          mssv: '21010003',
           approval_status: 'APPROVED',
           majorId: cnttMajor ? cnttMajor.id : null,
           maxMentees: 2,

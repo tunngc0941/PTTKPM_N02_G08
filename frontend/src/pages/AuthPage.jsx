@@ -191,7 +191,7 @@ export default function AuthPage() {
                     required
                     value={loginInput}
                     onChange={(e) => setLoginInput(e.target.value)}
-                    placeholder="sv24100462@phenikaa.edu.vn hoặc 24100462"
+                    placeholder="sv21010001@st.phenikaa-uni.edu.vn hoặc 21010001"
                     className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all outline-none text-slate-900 text-sm font-medium"
                   />
                 </div>
@@ -279,7 +279,7 @@ export default function AuthPage() {
                       required
                       value={regEmail}
                       onChange={(e) => setRegEmail(e.target.value)}
-                      placeholder="sv24100462@phenikaa.edu.vn"
+                      placeholder="sv21010001@st.phenikaa-uni.edu.vn"
                       className="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all outline-none text-slate-900 text-sm font-medium"
                     />
                   </div>
@@ -295,7 +295,7 @@ export default function AuthPage() {
                       type="text"
                       value={regMssv}
                       onChange={(e) => setRegMssv(e.target.value)}
-                      placeholder="24100462"
+                      placeholder="21010001"
                       className="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all outline-none text-slate-900 text-sm font-medium"
                     />
                   </div>

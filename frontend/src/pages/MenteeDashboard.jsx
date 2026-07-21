@@ -36,11 +36,19 @@ export default function MenteeDashboard({ onNavigate }) {
 
           <div className="pt-4 flex flex-wrap gap-3">
             <button
-              onClick={() => onNavigate('profile')}
+              onClick={() => onNavigate('search')}
               className="py-3 px-5 bg-white text-indigo-950 font-bold rounded-2xl hover:bg-slate-100 transition-all shadow-md flex items-center gap-2 text-sm cursor-pointer"
             >
-              Chỉnh sửa hồ sơ cá nhân
+              <Search className="w-4 h-4 text-indigo-600" />
+              Khám phá Mentor ngay
               <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => onNavigate('connections')}
+              className="py-3 px-5 bg-indigo-800/80 text-white font-bold rounded-2xl hover:bg-indigo-800 transition-all border border-indigo-700/80 flex items-center gap-2 text-sm cursor-pointer"
+            >
+              <MessageSquare className="w-4 h-4 text-indigo-300" />
+              Lịch sử kết nối
             </button>
           </div>
         </div>

@@ -48,3 +48,33 @@ export const userAPI = {
   getProfile: () => apiFetch('/users/profile'),
   updateProfile: (profileData) => apiFetch('/users/profile', { method: 'PUT', body: profileData })
 };
+
+export const mentorAPI = {
+  getMentors: (filters = {}) => {
+    const params = new URLSearchParams();
+    if (filters.major_id) params.append('major_id', filters.major_id);
+    if (filters.skill_id) params.append('skill_id', filters.skill_id);
+    if (filters.search) params.append('search', filters.search);
+    const queryString = params.toString();
+    return apiFetch(`/mentors${queryString ? `?${queryString}` : ''}`);
+  },
+  getMentorById: (id) => apiFetch(`/mentors/${id}`)
+};
+
+export const connectionAPI = {
+  requestConnection: (payload) => apiFetch('/connections/request', { method: 'POST', body: payload }),
+  getMyRequests: () => apiFetch('/connections/my-requests'),
+  respondConnection: (id, payload) => apiFetch(`/connections/${id}/respond`, { method: 'PATCH', body: payload })
+};
+
+export const adminAPI = {
+  getCategories: () => apiFetch('/admin/categories'),
+  createCategory: (payload) => apiFetch('/admin/categories', { method: 'POST', body: payload }),
+  updateCategory: (id, payload) => apiFetch(`/admin/categories/${id}`, { method: 'PATCH', body: payload }),
+  deleteCategory: (id) => apiFetch(`/admin/categories/${id}`, { method: 'DELETE' }),
+  getUsers: () => apiFetch('/admin/users'),
+  approveMentor: (id) => apiFetch(`/admin/users/${id}/approve`, { method: 'PATCH' }),
+  rejectMentor: (id) => apiFetch(`/admin/users/${id}/reject`, { method: 'PATCH' }),
+  updateUserStatus: (id, status) => apiFetch(`/admin/users/${id}/status`, { method: 'PATCH', body: { status } })
+};
+

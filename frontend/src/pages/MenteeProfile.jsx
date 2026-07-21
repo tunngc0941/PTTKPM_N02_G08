@@ -143,7 +143,7 @@ export default function MenteeProfile() {
                 type="text"
                 value={mssv}
                 onChange={(e) => setMssv(e.target.value)}
-                placeholder="Ví dụ: 24100462"
+                placeholder="Ví dụ: 21010001"
                 className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all outline-none font-semibold text-slate-800"
               />
             </div>

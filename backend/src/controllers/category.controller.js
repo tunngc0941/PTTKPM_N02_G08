@@ -76,7 +76,74 @@ async function createCategory(req, res, next) {
   }
 }
 
+/**
+ * PATCH /api/admin/categories/:id
+ * Updates a category's name or type.
+ */
+async function updateCategory(req, res, next) {
+  try {
+    const categoryId = parseInt(req.params.id, 10);
+    let { name, type } = req.body;
+
+    if (isNaN(categoryId)) {
+      return res.status(400).json({ status: 'error', message: 'ID danh mục không hợp lệ' });
+    }
+
+    const existing = await prisma.category.findUnique({ where: { id: categoryId } });
+    if (!existing) {
+      return res.status(404).json({ status: 'error', message: 'Không tìm thấy danh mục' });
+    }
+
+    const updateData = {};
+    if (name && name.trim()) updateData.name = name.trim();
+    if (type && ['MAJOR', 'SKILL'].includes(type.toUpperCase())) updateData.type = type.toUpperCase();
+
+    const updated = await prisma.category.update({
+      where: { id: categoryId },
+      data: updateData
+    });
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Cập nhật danh mục thành công',
+      data: updated
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * DELETE /api/admin/categories/:id
+ * Deletes a category.
+ */
+async function deleteCategory(req, res, next) {
+  try {
+    const categoryId = parseInt(req.params.id, 10);
+    if (isNaN(categoryId)) {
+      return res.status(400).json({ status: 'error', message: 'ID danh mục không hợp lệ' });
+    }
+
+    const existing = await prisma.category.findUnique({ where: { id: categoryId } });
+    if (!existing) {
+      return res.status(404).json({ status: 'error', message: 'Không tìm thấy danh mục' });
+    }
+
+    await prisma.category.delete({ where: { id: categoryId } });
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Xóa danh mục thành công'
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getCategories,
-  createCategory
+  createCategory,
+  updateCategory,
+  deleteCategory
 };
+

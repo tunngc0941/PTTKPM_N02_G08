@@ -10,7 +10,10 @@ import {
   Sparkles,
   ChevronDown,
   ShieldCheck,
-  Award
+  Award,
+  Search,
+  MessageSquare,
+  Shield
 } from 'lucide-react';
 
 export default function Navbar({ activeTab, setActiveTab }) {
@@ -19,11 +22,31 @@ export default function Navbar({ activeTab, setActiveTab }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   const isMentor = user?.role === 'MENTOR';
+  const isAdmin = user?.role === 'ADMIN';
 
-  const navItems = [
-    { id: 'dashboard', label: 'Trang tổng quan', icon: LayoutDashboard },
-    { id: 'profile', label: isMentor ? 'Hồ sơ Mentor' : 'Hồ sơ Mentee', icon: User }
-  ];
+  let navItems = [];
+  if (isAdmin) {
+    navItems = [
+      { id: 'admin', label: 'Quản trị hệ thống', icon: Shield },
+      { id: 'connections', label: 'Quản lý Kết nối', icon: MessageSquare },
+      { id: 'profile', label: 'Hồ sơ cá nhân', icon: User }
+    ];
+  } else if (isMentor) {
+    navItems = [
+      { id: 'dashboard', label: 'Trang tổng quan', icon: LayoutDashboard },
+      { id: 'connections', label: 'Yêu cầu Kết nối', icon: MessageSquare },
+      { id: 'profile', label: 'Hồ sơ Mentor', icon: User }
+    ];
+  } else {
+    // MENTEE
+    navItems = [
+      { id: 'dashboard', label: 'Trang tổng quan', icon: LayoutDashboard },
+      { id: 'search', label: 'Khám phá Mentor', icon: Search },
+      { id: 'connections', label: 'Quản lý Kết nối', icon: MessageSquare },
+      { id: 'profile', label: 'Hồ sơ Mentee', icon: User }
+    ];
+  }
+
 
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
@@ -71,12 +94,19 @@ export default function Navbar({ activeTab, setActiveTab }) {
             {/* Role Badge */}
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
-                isMentor
+                isAdmin
+                  ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                  : isMentor
                   ? 'bg-amber-50 text-amber-700 border border-amber-200'
                   : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
               }`}
             >
-              {isMentor ? (
+              {isAdmin ? (
+                <>
+                  <Shield className="w-3.5 h-3.5 text-purple-600" />
+                  Admin (Quản trị)
+                </>
+              ) : isMentor ? (
                 <>
                   <Award className="w-3.5 h-3.5 text-amber-600" />
                   Mentor (Cố vấn)

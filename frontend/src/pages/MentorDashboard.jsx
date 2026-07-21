@@ -37,11 +37,18 @@ export default function MentorDashboard({ onNavigate }) {
 
           <div className="pt-4 flex flex-wrap gap-3">
             <button
+              onClick={() => onNavigate('connections')}
+              className="py-3 px-5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-2xl transition-all shadow-md flex items-center gap-2 text-sm cursor-pointer"
+            >
+              <UserCheck className="w-4 h-4" />
+              Xem danh sách yêu cầu kết nối
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
               onClick={() => onNavigate('profile')}
-              className="py-3 px-5 bg-white text-amber-950 font-bold rounded-2xl hover:bg-amber-50 transition-all shadow-md flex items-center gap-2 text-sm cursor-pointer"
+              className="py-3 px-5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl transition-all border border-white/20 flex items-center gap-2 text-sm cursor-pointer"
             >
               Chỉnh sửa hồ sơ Mentor
-              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -124,7 +131,7 @@ export default function MentorDashboard({ onNavigate }) {
                     T
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-900 text-base">Tưởng Văn Tuyên (MSSV: 24100462)</h4>
+                    <h4 className="font-bold text-slate-900 text-base">Nguyễn Văn A (MSSV: 21010001)</h4>
                     <p className="text-xs text-slate-600 font-medium mt-0.5">
                       Lời nhắn: "Em chào thầy/anh! Em đang làm đồ án tốt nghiệp Web ReactJS + Express và cần được tư vấn về kiến trúc RESTful APIs."
                     </p>
