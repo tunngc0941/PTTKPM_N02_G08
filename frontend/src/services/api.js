@@ -78,3 +78,41 @@ export const adminAPI = {
   updateUserStatus: (id, status) => apiFetch(`/admin/users/${id}/status`, { method: 'PATCH', body: { status } })
 };
 
+// ── Bước 7: Thời gian biểu (Availability) ────────────────────────────────────
+export const availabilityAPI = {
+  /** Lấy khung giờ rảnh. Nếu là MENTOR thì backend tự lọc theo mentor_id của mình. */
+  getMyAvailabilities: (params = {}) => {
+    const q = new URLSearchParams();
+    if (params.mentor_id) q.append('mentor_id', params.mentor_id);
+    if (params.is_booked !== undefined) q.append('is_booked', params.is_booked);
+    const qs = q.toString();
+    return apiFetch(`/availabilities${qs ? `?${qs}` : ''}`);
+  },
+  /** Tạo khung giờ rảnh mới (chỉ MENTOR). Body: { start_time, end_time } */
+  createSlot: (payload) => apiFetch('/availabilities', { method: 'POST', body: payload })
+};
+
+// ── Bước 7: Lịch hẹn (Booking) ───────────────────────────────────────────────
+export const bookingAPI = {
+  /** Lấy danh sách lịch hẹn của user hiện tại (backend tự xác định theo role). */
+  getMyBookings: () => apiFetch('/bookings'),
+  /** Đặt lịch hẹn (chỉ MENTEE). Body: { availability_id, note } */
+  createBooking: (payload) => apiFetch('/bookings', { method: 'POST', body: payload }),
+  /** Cập nhật trạng thái: COMPLETED | CANCELLED. Body: { status } */
+  updateStatus: (id, status) => apiFetch(`/bookings/${id}/status`, { method: 'PATCH', body: { status } })
+};
+
+// ── Bước 7: Tin nhắn (Chat) ───────────────────────────────────────────────────
+export const messageAPI = {
+  /** Lấy lịch sử chat với một user cụ thể. */
+  getHistory: (withUserId) => apiFetch(`/messages?with_user_id=${withUserId}`),
+  /** Gửi tin nhắn. Body: { receiver_id, content } */
+  send: (payload) => apiFetch('/messages', { method: 'POST', body: payload })
+};
+
+// ── Bước 7: Đánh giá Mentor (Review) ─────────────────────────────────────────
+export const reviewAPI = {
+  /** Gửi đánh giá sau buổi học COMPLETED (chỉ MENTEE). Body: { booking_id, rating, comment } */
+  submitReview: (payload) => apiFetch('/reviews', { method: 'POST', body: payload })
+};
+
