@@ -19,6 +19,7 @@ model User {
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
   mentorProfile     MentorProfile?
+  menteeProfile     MenteeProfile?
   menteeConnections Connection[]   @relation("MenteeConnections")
   mentorConnections Connection[]   @relation("MentorConnections")
   availabilities    Availability[] @relation("MentorAvailabilities")
@@ -38,6 +39,8 @@ model Category {
   updatedAt    DateTime        @updatedAt
   mentorMajors MentorProfile[] @relation("MentorMajor")
   mentorSkills MentorProfile[] @relation("MentorSkills")
+  menteeMajors MenteeProfile[] @relation("MenteeMajor")
+  menteeSkills MenteeProfile[] @relation("MenteeSkills")
 }
 
 model MentorProfile {
@@ -54,6 +57,19 @@ model MentorProfile {
   average_rating  Float      @default(0.0)
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
+}
+
+model MenteeProfile {
+  id        Int        @id @default(autoincrement())
+  bio       String?
+  mssv      String
+  userId    Int        @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  majorId   Int?
+  major     Category?  @relation("MenteeMajor", fields: [majorId], references: [id])
+  skills    Category[] @relation("MenteeSkills")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 }
 
 model Connection {

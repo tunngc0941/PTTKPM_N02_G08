@@ -51,6 +51,14 @@ async function register(req, res, next) {
             maxMentees: 5
           }
         });
+      } else {
+        await tx.menteeProfile.create({
+          data: {
+            userId: user.id,
+            bio: `Xin chào! Tôi là ${fullName}.`,
+            mssv: mssv || 'SV' + user.id
+          }
+        });
       }
 
       return user;
@@ -96,16 +104,23 @@ async function login(req, res, next) {
 
     const cleanInput = email.trim().toLowerCase();
 
-    // Find user by email or by mssv in mentorProfile
+    // Find user by email or by mssv in mentorProfile/menteeProfile
     let user = await prisma.user.findFirst({
       where: {
         OR: [
           { email: cleanInput },
-          { mentorProfile: { mssv: cleanInput } }
+          { mentorProfile: { mssv: cleanInput } },
+          { menteeProfile: { mssv: cleanInput } }
         ]
       },
       include: {
         mentorProfile: {
+          include: {
+            major: true,
+            skills: true
+          }
+        },
+        menteeProfile: {
           include: {
             major: true,
             skills: true
@@ -122,6 +137,12 @@ async function login(req, res, next) {
         },
         include: {
           mentorProfile: {
+            include: {
+              major: true,
+              skills: true
+            }
+          },
+          menteeProfile: {
             include: {
               major: true,
               skills: true
@@ -157,7 +178,7 @@ async function login(req, res, next) {
           email: user.email,
           role: user.role,
           status: user.status,
-          profile: user.mentorProfile || null
+          profile: user.role === 'MENTOR' ? user.mentorProfile : user.menteeProfile
         }
       }
     });
