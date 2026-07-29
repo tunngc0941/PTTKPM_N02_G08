@@ -1,5 +1,5 @@
 const prisma = require('../prismaClient');
-
+const { logAuditAction } = require('../services/audit.service');
 /**
  * GET /api/admin/users
  * Returns list of users and pending mentors.
@@ -105,6 +105,14 @@ async function approveMentor(req, res, next) {
       })
     ]);
 
+    await logAuditAction(req, {
+      userId: req.user ? req.user.id : null,
+      action: 'APPROVE_MENTOR',
+      entity: 'User',
+      entityId: mentorId,
+      details: `Admin approved mentor ${updatedUser.email}`
+    });
+
     return res.status(200).json({
       status: 'success',
       message: 'Duyệt hồ sơ Mentor thành công',
@@ -159,6 +167,14 @@ async function rejectMentor(req, res, next) {
     const updatedProfile = await prisma.mentorProfile.update({
       where: { userId: mentorId },
       data: { approval_status: 'REJECTED' }
+    });
+
+    await logAuditAction(req, {
+      userId: req.user ? req.user.id : null,
+      action: 'REJECT_MENTOR',
+      entity: 'User',
+      entityId: mentorId,
+      details: `Admin rejected mentor ${targetUser.email}`
     });
 
     return res.status(200).json({
@@ -239,6 +255,14 @@ async function updateUserStatus(req, res, next) {
         role: true,
         status: true
       }
+    });
+
+    await logAuditAction(req, {
+      userId: req.user ? req.user.id : null,
+      action: 'UPDATE_USER_STATUS',
+      entity: 'User',
+      entityId: targetUserId,
+      details: `Admin changed status of user ${updatedUser.email} to ${status.toUpperCase()}`
     });
 
     return res.status(200).json({
