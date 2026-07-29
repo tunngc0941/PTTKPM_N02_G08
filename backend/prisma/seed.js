@@ -10,7 +10,6 @@ async function main() {
   await prisma.booking.deleteMany({});
   await prisma.availability.deleteMany({});
   await prisma.connection.deleteMany({});
-  await prisma.menteeProfile.deleteMany({});
   await prisma.mentorProfile.deleteMany({});
   await prisma.category.deleteMany({});
   await prisma.user.deleteMany({});
@@ -86,19 +85,7 @@ async function main() {
       email: 'mentee@st.phenikaa.edu.vn',
       password_hash: passwordHash,
       role: 'MENTEE',
-      status: 'ACTIVE',
-      menteeProfile: {
-        create: {
-          bio: 'Sinh viên năm 3, cần tìm Mentor hướng dẫn đồ án.',
-          mssv: 'MENTEE01',
-          majorId: cnttMajor ? cnttMajor.id : null,
-          skills: {
-            connect: [
-              ...(quanLyThoiGianSkill ? [{ id: quanLyThoiGianSkill.id }] : [])
-            ]
-          }
-        }
-      }
+      status: 'ACTIVE'
     }
   });
   console.log(`Seeded Mentee: ${mentee.email}`);
