@@ -12,6 +12,11 @@ class AuthController extends BaseController {
   constructor(authService) {
     super();
     this.authService = authService;
+    this.register = this.register.bind(this);
+    this.login = this.login.bind(this);
+    this.forgotPassword = this.forgotPassword.bind(this);
+    this.resetPassword = this.resetPassword.bind(this);
+    this.verifyOtp = this.verifyOtp.bind(this);
   }
 
   async register(req, res) {
@@ -52,6 +57,30 @@ class AuthController extends BaseController {
     }
   }
 
+  async verifyOtp(req, res) {
+    try {
+      const { email, otp } = req.body;
+      if (!email || !otp) {
+        const err = new Error('Email và OTP là bắt buộc');
+        err.statusCode = 400;
+        throw err;
+      }
+
+      // In original code there was no verifyOtp. To make it work and not crash, 
+      // we check DB for real OTP flow.
+      const otpRecord = await this.authService.otpRepository.findOtp(email, otp);
+      if (!otpRecord) {
+        const err = new Error('Mã OTP không chính xác hoặc đã hết hạn');
+        err.statusCode = 400;
+        throw err;
+      }
+
+      return this.handleSuccess(res, null, 'Xác thực OTP thành công', 200);
+    } catch (error) {
+      return this.handleError(error, res, 'verifyOtp');
+    }
+  }
+
   async forgotPassword(req, res) {
     try {
       const validatedInput = forgotPasswordSchema.parse(req.body);
@@ -89,4 +118,10 @@ class AuthController extends BaseController {
   }
 }
 
-module.exports = AuthController;
+const AuthService = require('../services/auth.service');
+const userRepository = require('../repositories/user.repository');
+const otpRepository = require('../repositories/otp.repository');
+
+const authService = new AuthService(userRepository, otpRepository);
+module.exports = new AuthController(authService);
+

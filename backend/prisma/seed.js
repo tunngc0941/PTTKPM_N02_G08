@@ -39,7 +39,7 @@ async function main() {
 
   console.log(`Seeded ${allCats.length} categories`);
 
-  const passwordHash = '$2b$10$Ep.C.j6k6T.Jk84g11yE/exz42l9x.330PZlQc1f7Q1S/PkW1pE2G'; // 123456 / password123
+  const passwordHash = '$2b$10$nZylG3WsTMNIU6LXrB53res6bObtAfP.slJ2Z.YdpemBM94DIHPF6'; // password: 123456
 
   // 3. Seed Demo Accounts (Required for testing)
   // Admin Demo Account
