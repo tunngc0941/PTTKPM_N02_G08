@@ -37,14 +37,14 @@ export default function MenteeProfile() {
       setMajors(categories.majors || []);
       setSkills(categories.skills || []);
 
-      if (userData.mentorProfile) {
-        setBio(userData.mentorProfile.bio || '');
-        setMssv(userData.mentorProfile.mssv || '');
-        if (userData.mentorProfile.majorId) {
-          setSelectedMajorId(userData.mentorProfile.majorId.toString());
+      if (userData.menteeProfile) {
+        setBio(userData.menteeProfile.bio || '');
+        setMssv(userData.menteeProfile.mssv || '');
+        if (userData.menteeProfile.majorId) {
+          setSelectedMajorId(userData.menteeProfile.majorId.toString());
         }
-        if (userData.mentorProfile.skills) {
-          setSelectedSkillIds(userData.mentorProfile.skills.map(s => s.id));
+        if (userData.menteeProfile.skills) {
+          setSelectedSkillIds(userData.menteeProfile.skills.map(s => s.id));
         }
       }
     } catch (err) {

@@ -173,6 +173,7 @@ export default function ConnectionManagementPage() {
             const isRejected = req.status === 'REJECTED';
 
             const partnerInfo = isMentor ? req.mentee : req.mentor;
+            const partnerProfile = isMentor ? partnerInfo?.menteeProfile : partnerInfo?.mentorProfile;
             const partnerEmail = partnerInfo?.email || 'N/A';
             const partnerName = partnerEmail.split('@')[0];
 
@@ -190,7 +191,9 @@ export default function ConnectionManagementPage() {
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="text-base font-extrabold text-slate-900">{partnerName}</h3>
-                        <span className="text-xs text-slate-400">({partnerEmail})</span>
+                        <span className="text-xs text-slate-400">
+                          ({partnerEmail} - {partnerProfile?.mssv || 'N/A'})
+                        </span>
                       </div>
                       <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                         <Clock className="w-3.5 h-3.5 text-slate-400" />

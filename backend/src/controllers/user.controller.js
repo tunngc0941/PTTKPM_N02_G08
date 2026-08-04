@@ -15,7 +15,8 @@ async function getUsers(req, res, next) {
         status: true,
         createdAt: true,
         updatedAt: true,
-        mentorProfile: true
+        mentorProfile: true,
+        menteeProfile: true
       },
       orderBy: { createdAt: 'desc' }
     });
@@ -264,10 +265,14 @@ async function getProfile(req, res, next) {
         id: true,
         email: true,
         role: true,
-        status: true,
-        createdAt: true,
         updatedAt: true,
         mentorProfile: {
+          include: {
+            major: true,
+            skills: true
+          }
+        },
+        menteeProfile: {
           include: {
             major: true,
             skills: true
@@ -311,7 +316,7 @@ async function updateProfile(req, res, next) {
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      include: { mentorProfile: true }
+      include: { mentorProfile: true, menteeProfile: true }
     });
 
     if (!user) {
@@ -328,47 +333,72 @@ async function updateProfile(req, res, next) {
 
     let updatedProfile;
 
-    if (user.mentorProfile) {
-      updatedProfile = await prisma.mentorProfile.update({
-        where: { userId },
-        data: {
-          bio: bio !== undefined ? bio : user.mentorProfile.bio,
-          mssv: mssv !== undefined ? mssv : user.mentorProfile.mssv,
-          maxMentees: maxMentees ? parseInt(maxMentees, 10) : user.mentorProfile.maxMentees,
-          majorId: majorId ? parseInt(majorId, 10) : user.mentorProfile.majorId,
-          ...(skillsConnect.length > 0 && {
-            skills: {
-              set: [], // reset existing relations
-              connect: skillsConnect
-            }
-          })
-        },
-        include: {
-          major: true,
-          skills: true
-        }
-      });
+    if (user.role === 'MENTOR') {
+      if (user.mentorProfile) {
+        updatedProfile = await prisma.mentorProfile.update({
+          where: { userId },
+          data: {
+            bio: bio !== undefined ? bio : user.mentorProfile.bio,
+            mssv: mssv !== undefined ? mssv : user.mentorProfile.mssv,
+            maxMentees: maxMentees ? parseInt(maxMentees, 10) : user.mentorProfile.maxMentees,
+            majorId: majorId ? parseInt(majorId, 10) : user.mentorProfile.majorId,
+            ...(skillsConnect.length > 0 && {
+              skills: {
+                set: [], // reset existing relations
+                connect: skillsConnect
+              }
+            })
+          },
+          include: { major: true, skills: true }
+        });
+      } else {
+        updatedProfile = await prisma.mentorProfile.create({
+          data: {
+            userId,
+            bio: bio || 'Hồ sơ người dùng',
+            mssv: mssv || 'SV' + userId,
+            maxMentees: maxMentees ? parseInt(maxMentees, 10) : 5,
+            approval_status: 'APPROVED',
+            majorId: majorId ? parseInt(majorId, 10) : undefined,
+            ...(skillsConnect.length > 0 && {
+              skills: { connect: skillsConnect }
+            })
+          },
+          include: { major: true, skills: true }
+        });
+      }
     } else {
-      // Create profile for Mentee/User if not already created
-      updatedProfile = await prisma.mentorProfile.create({
-        data: {
-          userId,
-          bio: bio || 'Hồ sơ người dùng',
-          mssv: mssv || 'SV' + userId,
-          maxMentees: 5,
-          approval_status: 'APPROVED',
-          majorId: majorId ? parseInt(majorId, 10) : undefined,
-          ...(skillsConnect.length > 0 && {
-            skills: {
-              connect: skillsConnect
-            }
-          })
-        },
-        include: {
-          major: true,
-          skills: true
-        }
-      });
+      // MENTEE
+      if (user.menteeProfile) {
+        updatedProfile = await prisma.menteeProfile.update({
+          where: { userId },
+          data: {
+            bio: bio !== undefined ? bio : user.menteeProfile.bio,
+            mssv: mssv !== undefined ? mssv : user.menteeProfile.mssv,
+            majorId: majorId ? parseInt(majorId, 10) : user.menteeProfile.majorId,
+            ...(skillsConnect.length > 0 && {
+              skills: {
+                set: [], // reset existing relations
+                connect: skillsConnect
+              }
+            })
+          },
+          include: { major: true, skills: true }
+        });
+      } else {
+        updatedProfile = await prisma.menteeProfile.create({
+          data: {
+            userId,
+            bio: bio || 'Hồ sơ người dùng',
+            mssv: mssv || 'SV' + userId,
+            majorId: majorId ? parseInt(majorId, 10) : undefined,
+            ...(skillsConnect.length > 0 && {
+              skills: { connect: skillsConnect }
+            })
+          },
+          include: { major: true, skills: true }
+        });
+      }
     }
 
     return res.status(200).json({

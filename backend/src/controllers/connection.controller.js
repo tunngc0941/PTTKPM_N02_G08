@@ -173,7 +173,14 @@ async function getMyRequests(req, res, next) {
           mentee: {
             select: {
               id: true,
-              email: true
+              email: true,
+              menteeProfile: {
+                select: {
+                  mssv: true,
+                  bio: true,
+                  major: { select: { id: true, name: true } }
+                }
+              }
             }
           }
         },
