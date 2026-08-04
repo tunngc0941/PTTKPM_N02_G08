@@ -53,7 +53,7 @@ async function main() {
   });
   console.log(`Seeded Admin: ${admin.email}`);
 
-  // Mentor Demo Account
+  // Approved Mentor Accounts
   const mentor = await prisma.user.create({
     data: {
       email: 'mentor@st.phenikaa.edu.vn',
@@ -79,7 +79,108 @@ async function main() {
   });
   console.log(`Seeded Mentor: ${mentor.email}`);
 
-  // Mentee Demo Account
+  const mentor2 = await prisma.user.create({
+    data: {
+      email: 'mentor2@st.phenikaa.edu.vn',
+      password_hash: passwordHash,
+      role: 'MENTOR',
+      status: 'ACTIVE',
+      mentorProfile: {
+        create: {
+          bio: 'Mentor chuyên về phát triển backend với Node.js và thiết kế REST API cho ứng dụng thực tế.',
+          mssv: 'MENTOR03',
+          approval_status: 'APPROVED',
+          majorId: cnttMajor ? cnttMajor.id : null,
+          maxMentees: 4,
+          skills: {
+            connect: [
+              ...(lamViecNhomSkill ? [{ id: lamViecNhomSkill.id }] : []),
+              ...(reactSkill ? [{ id: reactSkill.id }] : [])
+            ]
+          }
+        }
+      }
+    }
+  });
+  console.log(`Seeded Mentor: ${mentor2.email}`);
+
+  // Pending Mentor Accounts for Admin Approval Testing
+  const pendingMentor1 = await prisma.user.create({
+    data: {
+      email: 'pendingmentor1@st.phenikaa.edu.vn',
+      password_hash: passwordHash,
+      role: 'MENTOR',
+      status: 'PENDING',
+      mentorProfile: {
+        create: {
+          bio: 'Sinh viên tốt nghiệp ngành Kỹ thuật phần mềm, có kinh nghiệm hỗ trợ mentor cho các bạn mới bắt đầu học lập trình và phát triển dự án.',
+          mssv: 'MENTOR02',
+          approval_status: 'PENDING',
+          majorId: cnttMajor ? cnttMajor.id : null,
+          maxMentees: 4,
+          skills: {
+            connect: [
+              ...(lamViecNhomSkill ? [{ id: lamViecNhomSkill.id }] : []),
+              ...(quanLyThoiGianSkill ? [{ id: quanLyThoiGianSkill.id }] : [])
+            ]
+          }
+        }
+      }
+    }
+  });
+  console.log(`Seeded Pending Mentor: ${pendingMentor1.email}`);
+
+  const pendingMentor2 = await prisma.user.create({
+    data: {
+      email: 'pendingmentor2@st.phenikaa.edu.vn',
+      password_hash: passwordHash,
+      role: 'MENTOR',
+      status: 'PENDING',
+      mentorProfile: {
+        create: {
+          bio: 'Mentor đang chờ phê duyệt để hỗ trợ định hướng kỹ năng làm việc nhóm và quản lý thời gian.',
+          mssv: 'MENTOR04',
+          approval_status: 'PENDING',
+          majorId: cnttMajor ? cnttMajor.id : null,
+          maxMentees: 3,
+          skills: {
+            connect: [
+              ...(lamViecNhomSkill ? [{ id: lamViecNhomSkill.id }] : []),
+              ...(quanLyThoiGianSkill ? [{ id: quanLyThoiGianSkill.id }] : [])
+            ]
+          }
+        }
+      }
+    }
+  });
+  console.log(`Seeded Pending Mentor: ${pendingMentor2.email}`);
+
+  const pendingMentor3 = await prisma.user.create({
+    data: {
+      email: 'pendingmentor3@st.phenikaa.edu.vn',
+      password_hash: passwordHash,
+      role: 'MENTOR',
+      status: 'PENDING',
+      mentorProfile: {
+        create: {
+          bio: 'Mentor dự bị cho khung học tập frontend, hỗ trợ bạn làm quen React, UI/UX và dự án mini.',
+          mssv: 'MENTOR05',
+          approval_status: 'PENDING',
+          majorId: cnttMajor ? cnttMajor.id : null,
+          maxMentees: 5,
+          skills: {
+            connect: [
+              ...(reactSkill ? [{ id: reactSkill.id }] : []),
+              ...(lamViecNhomSkill ? [{ id: lamViecNhomSkill.id }] : [])
+            ]
+          }
+        }
+      }
+    }
+  });
+  console.log(`Seeded Pending Mentor: ${pendingMentor3.email}`);
+
+  // Mentee Demo Accounts
   const mentee = await prisma.user.create({
     data: {
       email: 'mentee@st.phenikaa.edu.vn',
@@ -89,6 +190,86 @@ async function main() {
     }
   });
   console.log(`Seeded Mentee: ${mentee.email}`);
+
+  const mentee2 = await prisma.user.create({
+    data: {
+      email: 'mentee2@st.phenikaa.edu.vn',
+      password_hash: passwordHash,
+      role: 'MENTEE',
+      status: 'ACTIVE'
+    }
+  });
+  console.log(`Seeded Mentee: ${mentee2.email}`);
+
+  // 4. Seed sample matching + mentoring flows for UI/API testing
+  await prisma.connection.createMany({
+    data: [
+      {
+        mentee_id: mentee.id,
+        mentor_id: mentor.id,
+        message: 'Em muốn học ReactJS và làm việc nhóm để hoàn thiện đồ án.',
+        status: 'ACCEPTED'
+      },
+      {
+        mentee_id: mentee2.id,
+        mentor_id: mentor2.id,
+        message: 'Em cần mentor hỗ trợ Node.js và REST API.',
+        status: 'PENDING'
+      },
+      {
+        mentee_id: mentee2.id,
+        mentor_id: pendingMentor1.id,
+        message: 'Em muốn nhờ mentor review kỹ năng quản lý thời gian.',
+        status: 'PENDING'
+      }
+    ]
+  });
+  console.log('Seeded sample connections for matching test flows');
+
+  const slot1Start = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  const slot1End = new Date(Date.now() + 25 * 60 * 60 * 1000);
+  const slot2Start = new Date(Date.now() + 48 * 60 * 60 * 1000);
+  const slot2End = new Date(Date.now() + 49 * 60 * 60 * 1000);
+
+  const availability1 = await prisma.availability.create({
+    data: {
+      mentor_id: mentor.id,
+      start_time: slot1Start,
+      end_time: slot1End,
+      is_booked: false
+    }
+  });
+
+  const availability2 = await prisma.availability.create({
+    data: {
+      mentor_id: mentor2.id,
+      start_time: slot2Start,
+      end_time: slot2End,
+      is_booked: false
+    }
+  });
+  console.log('Seeded sample availability slots for mentoring test flows');
+
+  await prisma.booking.create({
+    data: {
+      mentee_id: mentee.id,
+      mentor_id: mentor.id,
+      availability_id: availability1.id,
+      status: 'UPCOMING',
+      note: 'Mentee test booking mẫu để kiểm tra lịch hẹn.'
+    }
+  });
+
+  await prisma.booking.create({
+    data: {
+      mentee_id: mentee2.id,
+      mentor_id: mentor2.id,
+      availability_id: availability2.id,
+      status: 'UPCOMING',
+      note: 'Mentee 2 booking slot mẫu cho mentor 2.'
+    }
+  });
+  console.log('Seeded sample bookings for mentor-mentee scheduling');
 
   console.log('Seeding completed successfully!');
 }
