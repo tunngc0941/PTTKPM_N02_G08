@@ -31,9 +31,13 @@ Hệ thống đã tích hợp sẵn dữ liệu mẫu (Seed Data) chuẩn hóa d
 
 | Quyền hạn (Role) | Email tài khoản | Mật khẩu | Mô tả chức năng trải nghiệm |
 | :--- | :--- | :--- | :--- |
-| **Quản trị viên (Admin)** | `admin@st.phenikaa.edu.vn` | `123456` | Duyệt danh sách Mentor mới, Quản lý Danh mục Chuyên ngành & Kỹ năng, Khóa/Mở tài khoản. |
-| **Cố vấn (Mentor)** | `mentor@st.phenikaa.edu.vn` | `123456` | Tạo/mở khung giờ rảnh (Availability), Duyệt Lời mời kết nối từ Mentee, Nhắn tin 1-1. |
-| **Sinh viên (Mentee)** | `mentee@st.phenikaa.edu.vn` | `123456` | Tìm kiếm & Lọc Mentor theo Chuyên ngành/Skill, Xem Profile chi tiết, Gửi yêu cầu kết nối, Đặt lịch hẹn cố vấn. |
+| **Quản trị viên (Admin)** | `admin@st.phenikaa.edu.vn` | `123456` | Duyệt danh sách Mentor PENDING, Quản lý Danh mục Chuyên ngành & Skill, Khóa/Mở tài khoản. |
+| **Cố vấn đã duyệt (Mentor 1)** | `mentor@st.phenikaa.edu.vn` | `123456` | Mở khung giờ rảnh (Availability), Duyệt Lời mời kết nối, Xem Lịch hẹn, Nhắn tin 1-1. |
+| **Cố vấn 2, 3, 4, 5** | `mentor2@st.phenikaa.edu.vn`<br>`mentor3@st.phenikaa.edu.vn`<br>`mentor4@st.phenikaa.edu.vn`<br>`mentor5@st.phenikaa.edu.vn` | `123456` | Danh sách Cố vấn đa dạng chuyên ngành (CNTT, KTPM, AI, ATTT, HTTT) để test lọc & tìm kiếm. |
+| **Cố vấn Chờ duyệt (3 accs)** | `mentor_pending1@st.phenikaa.edu.vn`<br>`mentor_pending2@st.phenikaa.edu.vn`<br>`mentor_pending3@st.phenikaa.edu.vn` | `123456` | Hồ sơ Mentor đang ở trạng thái `PENDING` phục vụ Demo tính năng Duyệt/Từ chối Mentor của Admin. |
+| **Sinh viên (Mentee 1)** | `mentee@st.phenikaa.edu.vn` | `123456` | Lọc Mentor theo Chuyên ngành/Skill/Rating, Gửi yêu cầu kết nối, Đặt lịch hẹn, Đánh giá 5⭐, Chat. |
+| **Sinh viên 2, 3, 4, 5** | `mentee2@st.phenikaa.edu.vn`<br>`mentee3@st.phenikaa.edu.vn`<br>`mentee4@st.phenikaa.edu.vn`<br>`mentee5@st.phenikaa.edu.vn` | `123456` | Danh sách Mentee test tính năng kết nối, lịch hẹn completed/cancelled và đánh giá. |
+| **Tài khoản bị khóa (Blocked)** | `spammer@st.phenikaa.edu.vn` | `123456` | Test chức năng Lọc tài khoản bị khóa và Mở khóa (Unblock) trong Quản lý người dùng của Admin. |
 
 ---
 
