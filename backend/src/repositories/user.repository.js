@@ -70,18 +70,32 @@ class UserRepository {
     if (!user) return null;
 
     if (user.role === 'MENTOR') {
-      return prisma.mentorProfile.update({
+      return prisma.mentorProfile.upsert({
         where: { userId },
-        data: profileData,
+        update: profileData,
+        create: {
+          userId,
+          bio: profileData.bio || 'Chưa có thông tin',
+          mssv: profileData.mssv || '',
+          approval_status: profileData.approval_status || 'PENDING',
+          ...profileData
+        },
         include: { user: { select: { id: true, email: true, role: true, status: true } } }
       });
-    } else {
-      return prisma.menteeProfile.update({
+    } else if (user.role === 'MENTEE') {
+      return prisma.menteeProfile.upsert({
         where: { userId },
-        data: profileData,
+        update: profileData,
+        create: {
+          userId,
+          bio: profileData.bio || '',
+          mssv: profileData.mssv || '',
+          ...profileData
+        },
         include: { user: { select: { id: true, email: true, role: true, status: true } } }
       });
     }
+    return null;
   }
 }
 

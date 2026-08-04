@@ -12,7 +12,8 @@ class BaseController {
     
     // Zod Validation Error handling
     if (error.name === 'ZodError') {
-      const firstMessage = error.errors[0]?.message || 'Dữ liệu đầu vào không hợp lệ';
+      const issues = error.issues || error.errors || [];
+      const firstMessage = issues[0]?.message || 'Dữ liệu đầu vào không hợp lệ';
       return res.status(400).json({
         status: 'error',
         message: firstMessage

@@ -38,7 +38,7 @@ async function runTests() {
       email: testEmail,
       password: 'password123',
       fullName: 'Nguyễn Văn Test',
-      mssv: '24100999',
+      mssv: 'SV' + Date.now().toString().slice(-6),
       role: 'MENTEE'
     });
     assert(regRes.status === 201 && regRes.body.data.token, 'POST /auth/register creates user & returns JWT token');
@@ -50,15 +50,18 @@ async function runTests() {
     });
     assert(loginRes.status === 200 && loginRes.body.data.user.email === testEmail, 'POST /auth/login returns user data & token');
 
-    // 3. Test POST /auth/verify-otp
-    const otpRes = await req('/auth/verify-otp', 'POST', { email: testEmail, otp: '123456' });
-    assert(otpRes.status === 200, 'POST /auth/verify-otp accepts 6-digit OTP');
-
-    // 4. Test POST /auth/forgot-password & reset-password
+    // 3. Test POST /auth/forgot-password & verify-otp & reset-password
     const forgotRes = await req('/auth/forgot-password', 'POST', { email: testEmail });
     assert(forgotRes.status === 200, 'POST /auth/forgot-password succeeds');
 
-    const resetRes = await req('/auth/reset-password', 'POST', { email: testEmail, otp: '123456', newPassword: 'newpassword123' });
+    const prisma = require('./prismaClient');
+    const otpRecord = await prisma.otpToken.findFirst({ where: { email: testEmail } });
+    const otpCode = otpRecord ? otpRecord.code : '123456';
+
+    const otpRes = await req('/auth/verify-otp', 'POST', { email: testEmail, otp: otpCode });
+    assert(otpRes.status === 200, 'POST /auth/verify-otp accepts 6-digit OTP');
+
+    const resetRes = await req('/auth/reset-password', 'POST', { email: testEmail, code: otpCode, newPassword: 'newpassword123' });
     assert(resetRes.status === 200, 'POST /auth/reset-password succeeds');
 
     // 5. Test GET /users/profile

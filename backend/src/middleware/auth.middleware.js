@@ -7,6 +7,25 @@ const prisma = require('../prismaClient');
  */
 async function mockAuth(req, res, next) {
   try {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.split(' ')[1];
+      const { config } = require('../config/unifiedConfig');
+      const jwt = require('jsonwebtoken');
+      try {
+        const decoded = jwt.verify(token, config.jwt.secret);
+        if (decoded && decoded.id) {
+          const user = await prisma.user.findUnique({ where: { id: decoded.id } });
+          if (user) {
+            req.user = user;
+            return next();
+          }
+        }
+      } catch (e) {
+        // Fallback to headers if token verification fails
+      }
+    }
+
     const userIdHeader = req.headers['x-user-id'];
     const userRoleHeader = req.headers['x-user-role'];
 

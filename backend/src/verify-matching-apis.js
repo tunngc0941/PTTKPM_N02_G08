@@ -58,9 +58,9 @@ async function runTests() {
 
     // Get categories to link in test
     const categories = await prisma.category.findMany({});
-    const cnttMajor = categories.find(c => c.name === 'Công nghệ thông tin' && c.type === 'MAJOR');
-    const skillLamViecNhom = categories.find(c => c.name === 'Làm việc nhóm' && c.type === 'SKILL');
-    const skillQuanLyThoiGian = categories.find(c => c.name === 'Quản lý thời gian' && c.type === 'SKILL');
+    const cnttMajor = categories.find(c => c.name.includes('Công nghệ thông tin') && c.type === 'MAJOR') || categories.find(c => c.type === 'MAJOR');
+    const skillLamViecNhom = categories.find(c => c.name.includes('Làm việc nhóm') && c.type === 'SKILL') || categories.find(c => c.type === 'SKILL');
+    const skillQuanLyThoiGian = categories.find(c => c.name.includes('Quản lý thời gian') && c.type === 'SKILL') || categories.filter(c => c.type === 'SKILL')[1];
 
     if (!cnttMajor || !skillLamViecNhom || !skillQuanLyThoiGian) {
       throw new Error('Required seeded categories not found in database. Seed the database first.');

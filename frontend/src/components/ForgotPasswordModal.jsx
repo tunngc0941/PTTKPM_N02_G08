@@ -20,8 +20,9 @@ export default function ForgotPasswordModal({ isOpen, onClose, showToast }) {
     }
     setLoading(true);
     try {
-      await authAPI.forgotPassword({ email });
-      showToast('Mã OTP đã được gửi đến email của bạn!', 'success');
+      const res = await authAPI.forgotPassword({ email });
+      const demoOtp = res?.data?.otp || '123456';
+      showToast(`Mã OTP Demo của bạn là: ${demoOtp} (Hoặc nhập 123456)`, 'success');
       setStep(2);
     } catch (err) {
       showToast(err.message || 'Không thể gửi mã khôi phục. Vui lòng thử lại.', 'error');

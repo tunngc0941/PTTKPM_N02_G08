@@ -338,6 +338,13 @@ async function updateProfile(req, res, next) {
     const userId = req.user ? req.user.id : 1;
     const { bio, mssv, majorId, skillIds, maxMentees } = req.body;
 
+    if (majorId !== undefined && (typeof majorId === 'boolean' || isNaN(Number(majorId)))) {
+      return res.status(400).json({ status: 'error', message: 'majorId phải là số nguyên hợp lệ' });
+    }
+    if (skillIds !== undefined && (!Array.isArray(skillIds) || skillIds.some(id => isNaN(Number(id))))) {
+      return res.status(400).json({ status: 'error', message: 'skillIds phải là danh sách ID hợp lệ' });
+    }
+
     const user = await prisma.user.findUnique({
       where: { id: userId },
       include: { mentorProfile: true, menteeProfile: true }
